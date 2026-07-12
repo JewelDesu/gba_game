@@ -46,8 +46,8 @@ namespace gm
         bn::fixed_point init_pos = bn::fixed_point(0, 0);
         bn::camera_ptr camera = bn::camera_ptr::create(0,0);
 
-        bn::sprite_ptr banana1 = bn::sprite_items::banana.create_sprite(29, init_pos.y()+45);
-        bn::sprite_ptr apple1 = bn::sprite_items::apple.create_sprite(40, init_pos.y()+59);
+        bn::sprite_ptr banana1 = bn::sprite_items::banana.create_sprite(29, init_pos.y()+50);
+        bn::sprite_ptr apple1 = bn::sprite_items::apple.create_sprite(40, init_pos.y()+64);
 
         banana1.set_horizontal_flip(true);
         apple1.set_horizontal_flip(true);
@@ -103,19 +103,19 @@ namespace gm
             {
                 if( index > 105)
                 {
-                    horizontal_deltas[index] = layer_1;
+                    horizontal_deltas[index] = layer_1 * (-1);
                 } 
                 else if(index > 90)
                 {
-                    horizontal_deltas[index] = layer_2;
+                    horizontal_deltas[index] = layer_2 * (-1);
                 }
                 else if(index > 0)
                 {
-                    horizontal_deltas[index] = layer_3;
+                    horizontal_deltas[index] = layer_3 * (-1);
                 }
                 else 
                 {
-                    horizontal_deltas[index] = layer_4;
+                    horizontal_deltas[index] = layer_4 * (-1);
                 }
             }
 
@@ -141,6 +141,32 @@ namespace gm
                 banana1.set_x(banana1.x() - 1.5);
                 apple1.set_x(apple1.x() - 1.2);
 
+                layer_1 = loop_intro(layer_1, 0.4);
+                layer_2 = loop_intro(layer_2, 0.5);
+                layer_3 = loop_intro(layer_3, 0.7);
+                layer_4 = loop_intro(layer_4, 0.3);
+
+                for(int index = 0, limit = 160; index < limit; ++index)
+                {
+                    if( index > 105)
+                    {
+                        horizontal_deltas[index] = layer_1 * (-1);
+                    } 
+                    else if(index > 90)
+                    {
+                        horizontal_deltas[index] = layer_2 * (-1);
+                    }
+                    else if(index > 0)
+                    {
+                        horizontal_deltas[index] = layer_3 * (-1);
+                    }
+                    else 
+                    {
+                        horizontal_deltas[index] = layer_4 * (-1);
+                    }
+                }
+
+                horizontal_hbe.reload_deltas_ref();
                 banana_action.update();
                 apple_action.update();
             }

@@ -264,6 +264,17 @@ namespace gm
                 }
             }
         }
+        else if(_type == ENEMY_TYPE::GLORP_CRAFT){
+            if(_dx < 0){ // left
+                if(!_check_collisions_map(_pos, directions::down, Hitbox(-16,32,8,32), _map, _level, _map_cells)){
+                    return true;
+                }
+            } else { //right
+                if(!_check_collisions_map(_pos, directions::down, Hitbox(16,32,8,32), _map, _level, _map_cells)){
+                    return true;
+                }
+            }
+        }
         else
         {
             if(_dx < 0){ // left

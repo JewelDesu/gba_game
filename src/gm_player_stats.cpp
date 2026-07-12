@@ -61,7 +61,10 @@ namespace gm
     void Healthbar::set_hp(int hp)
     {
         _hp = hp;
-        _sprites.set_item(bn::sprite_items::health, 10 - hp);
+        int frame = 10 - hp;
+        if(frame < 0) frame = 0;
+        if(frame > 10) frame = 10;
+        _sprites.set_item(bn::sprite_items::health, frame);
     }
 
     void Healthbar::set_weapon(Weapon weapon)

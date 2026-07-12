@@ -213,6 +213,15 @@ namespace gm
             bn::core::update();
         }
 
+        fade_action = bn::blending_fade_alpha_to_action(90, 1);
+        while(!fade_action.done())
+        {
+            fade_action.update();
+            bn::core::update();
+
+        }
+
+        bn::blending::set_fade_alpha(0);
         bn::music_volume_to_action(60, 0);
 
         return globals::savegame.stage_name;

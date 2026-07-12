@@ -9,6 +9,10 @@
 #include "bn_unique_ptr.h"
 #include "bn_math.h"
 #include "bn_keypad.h"
+#include "bn_optional.h"
+#include "bn_blending_actions.h"
+#include "bn_sprite_ptr.h"
+#include "bn_camera_ptr.h"
 
 #include "gm_level.h"
 #include "gm_gun.h"
@@ -23,6 +27,8 @@
 #include "bn_music_actions.h"
 #include "bn_sound_items.h"
 #include "gm_small_sprite_font.h"
+#include "bn_sprite_items_cave_opening.h"
+
 
 
 namespace gm
@@ -43,11 +49,21 @@ namespace gm
 
         bn::affine_bg_ptr map = bn::affine_bg_items::minnies_map2.create_bg(512, 512); 
         bn::regular_bg_ptr map_bg = bn::regular_bg_items::minnies_bg.create_bg(512, 512);
+
+        bn::optional<bn::sprite_ptr> _sprite = bn::sprite_items::cave_opening.create_sprite(1004, 52);
+        _sprite.value().set_camera(camera);
+        _sprite.value().set_bg_priority(3);
+
         map_bg.set_priority(3);
         map.set_priority(2);
         gm::Level level = gm::Level(map);
 
         map.set_camera(camera);
+
+        bn::optional<bn::sprite_scale_to_action> scale_action;
+        bn::optional<bn::blending_fade_alpha_to_action> intensity_action;
+
+        int timer = 0;
 
         // Npc bananacat = Npc(bn::fixed_point(520, 933), camera, NPC_TYPE::BANANACAT, text_generator);
         // bananacat.set_map(map);
@@ -153,6 +169,31 @@ namespace gm
             _player -> update_pos(map, level, bullets, camera, *enemies,enemy_bullets);
             _player -> apply_animation_state();
             
+            if(_player->pos().y() == 48 && _player->pos().x() > 980){
+                _player->set_healthbar_visibility(false);
+                //_player->set_blending_enabled(true);
+                map.set_blending_enabled(true);
+                map_bg.set_blending_enabled(true);
+                intensity_action = bn::blending_fade_alpha_to_action(60, 1);
+            }
+
+            if(intensity_action.has_value()){
+                if(!intensity_action.value().done()){
+                    intensity_action.value().update();
+                    timer++;
+                    if(timer > 60)
+                    {
+                        bn::blending::set_fade_alpha(0);
+                        globals::savegame.health = _player->hp();
+                        globals::savegame.points = _player->points();
+                        globals::savegame._pos = bn::fixed_point(169, 631);
+
+                        _player->delete_data();
+                        return Scene::THIRD;
+                    }
+                }
+            }
+
             bn::core::update();
         }
     }

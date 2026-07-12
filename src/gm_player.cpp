@@ -471,11 +471,17 @@ namespace gm
 
                 //todo if they pressed jump a few milliseconds before hitting the ground then jump now
             }
-            else if(check_collisions_map(_pos, down_bad, _hitbox_fall, map, level, _map_cells.value()))
+            else if(!_wallslide && check_collisions_map(_pos, down_bad, _hitbox_fall, map, level, _map_cells.value()))
             {
                     BN_LOG("Player touched obsticle falling");
-                    _invulnerable = true;
-                    _healthbar.set_hp(_healthbar.hp() - 1);
+                    if(!_invulnerable)
+                    {
+                        _invulnerable = true;
+                        _healthbar.set_hp(_healthbar.hp() - 1);
+                    }
+                    _wallslide = false;
+                    _falling = true;
+                    _grounded = false;
                     _dy -= 3;
                     if(_dx < 0)
                     {
@@ -506,8 +512,11 @@ namespace gm
             else if(check_collisions_map(_pos, down_bad, _hitbox_fall, map, level, _map_cells.value()))
             {
                     BN_LOG("Player touched obsticle moving right");
-                    _invulnerable = true;
-                    _healthbar.set_hp(_healthbar.hp() - 1);
+                    if(!_invulnerable)
+                    {
+                        _invulnerable = true;
+                        _healthbar.set_hp(_healthbar.hp() - 1);
+                    }
                     _dy -= 3;
                     if(_dx > 0)
                         _dx = -2;
@@ -524,8 +533,11 @@ namespace gm
             else if(check_collisions_map(_pos, down_bad, _hitbox_fall, map, level, _map_cells.value()))
             {
                     BN_LOG("Player touched obsticle moving left");
-                    _invulnerable = true;
-                    _healthbar.set_hp(_healthbar.hp() - 1);
+                    if(!_invulnerable)
+                    {
+                        _invulnerable = true;
+                        _healthbar.set_hp(_healthbar.hp() - 1);
+                    }
                     _dy -= 3;
                     _jumps = false;
                     if(_dx < 0)
@@ -668,15 +680,21 @@ namespace gm
                 _sprite, 6, bn::sprite_items::banana.tiles_item(), 10,11,12,10,11,12);
             }
         }
-        else if(_falling)
-        {
-            _action = bn::create_sprite_animate_action_forever(
-                _sprite, 6, bn::sprite_items::banana.tiles_item(), 12,12,12,12,12,12);
-        }
         else if(_wallslide)
         {
-            _action = bn::create_sprite_animate_action_forever(
-                _sprite, 6, bn::sprite_items::banana.tiles_item(), 2,2,2,2,2,2);
+            if(_action.graphics_indexes().front() != 2)
+            {
+                _action = bn::create_sprite_animate_action_forever(
+                    _sprite, 6, bn::sprite_items::banana.tiles_item(), 2,2,2,2,2,2);
+            }
+        }
+        else if(_falling)
+        {
+            if(_action.graphics_indexes().front() != 12)
+            {
+                _action = bn::create_sprite_animate_action_forever(
+                    _sprite, 6, bn::sprite_items::banana.tiles_item(), 12,12,12,12,12,12);
+            }
         }
         else if(_running)
         {
@@ -721,15 +739,21 @@ namespace gm
                 _sprite, 6, bn::sprite_items::apple.tiles_item(), 10,11,12,10,11,12);
             }
         }
-        else if(_falling)
-        {
-            _action_apple = bn::create_sprite_animate_action_forever(
-                _sprite, 6, bn::sprite_items::apple.tiles_item(), 12,12,12,12,12,12);
-        }
         else if(_wallslide)
         {
-            _action_apple = bn::create_sprite_animate_action_forever(
-                _sprite, 6, bn::sprite_items::apple.tiles_item(), 2,2,2,2,2,2);
+            if(_action.graphics_indexes().front() != 2)
+            {
+                _action = bn::create_sprite_animate_action_forever(
+                    _sprite, 6, bn::sprite_items::banana.tiles_item(), 2,2,2,2,2,2);
+            }
+        }
+        else if(_falling)
+        {
+            if(_action.graphics_indexes().front() != 12)
+            {
+                _action = bn::create_sprite_animate_action_forever(
+                    _sprite, 6, bn::sprite_items::banana.tiles_item(), 12,12,12,12,12,12);
+            }
         }
         else if(_running)
         {
@@ -948,7 +972,7 @@ namespace gm
             {
                 _sprite.set_visible(false);
             }
-            if(_invuln_timer > 120)
+            if(_invuln_timer > 180)
             {
                 _invulnerable = false;
                 _invuln_timer = 0;
