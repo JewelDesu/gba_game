@@ -11,6 +11,8 @@
 #include "bn_affine_bg_ptr.h"
 #include "bn_sprite_animate_actions.h"
 #include "bn_random.h"
+#include "bn_sprite_text_generator.h"
+
 
 #include "gm_scene.h"
 #include "gm_globals.h"
@@ -18,8 +20,8 @@
 
 #include "bn_sprite_items_banana.h"
 #include "bn_sprite_items_apple.h"
-
 #include "bn_regular_bg_items_grasslands_loading.h"
+#include "gm_small_sprite_font.h"
 
 
 namespace gm
@@ -50,15 +52,27 @@ namespace gm
 
         
         bn::regular_bg_ptr map = bn::regular_bg_items::grasslands_loading.create_bg(100, 256);
-        
 
+        const constexpr int points_x = 67;
+        const constexpr int points_y = -74;
+        
+        bn::sprite_text_generator small_text_generator(gm::small_sprite_font);
+        small_text_generator.set_bg_priority(1);
+        small_text_generator.set_left_alignment();
+        
 
         
         banana1.set_camera(camera);
         apple1.set_camera(camera);
 
         map.set_camera(camera);
-        //_player -> set_points_visibility(false);
+
+        gm::points loading_points;
+        if(globals::savegame.points > 0)
+        {
+            loading_points.set_points(globals::savegame.points);
+            small_text_generator.generate(points_x, points_y, "Points:", points);
+        }
 
         for(int i = 0; i < 220; ++i)
         {
