@@ -35,6 +35,8 @@
 #include "bn_music_items.h"
 #include "bn_music_actions.h"
 
+#include "bn_sprite_items_banana.h"
+#include "bn_sprite_items_apple.h"
 
 namespace gm
 {
@@ -66,9 +68,21 @@ namespace gm
         bn::fixed_point init_pos1 = bn::fixed_point(-75, 44);
         bn::fixed_point init_pos2 = bn::fixed_point(75, 44);
 
-        bn::optional<bn::sprite_ptr> apple_cat = bn::sprite_items::apple_cat.create_sprite(init_pos1.x(), init_pos1.y());
-        bn::optional<bn::sprite_ptr> banana_cat = bn::sprite_items::banana_cat.create_sprite(init_pos2.x(), init_pos2.y());
+        bn::optional<bn::sprite_ptr> apple_cat = bn::sprite_items::apple.create_sprite(init_pos1.x(), init_pos1.y());
+        bn::optional<bn::sprite_ptr> banana_cat = bn::sprite_items::banana.create_sprite(init_pos2.x(), init_pos2.y());
 
+        banana_cat -> set_horizontal_flip(true);
+        banana_cat -> set_horizontal_scale(2);
+        banana_cat -> set_vertical_scale(2);
+
+        apple_cat -> set_horizontal_scale(2);
+        apple_cat -> set_vertical_scale(2);
+
+        bn::optional<bn::sprite_animate_action<4>> action1 = bn::create_sprite_animate_action_forever(
+                        banana_cat.value(), 11, bn::sprite_items::banana.tiles_item(), 0,1,2,3);
+        
+        bn::optional<bn::sprite_animate_action<4>> action2 = bn::create_sprite_animate_action_forever(
+                        apple_cat.value(), 11, bn::sprite_items::apple.tiles_item(), 0,1,2,3);
         
         bn::optional<bn::sprite_ptr> title1 = bn::sprite_items::title_1.create_sprite(-31,-30);
         bn::optional<bn::sprite_ptr> title2 = bn::sprite_items::title_2.create_sprite(31,-30);
@@ -123,6 +137,11 @@ namespace gm
             _text_generator -> generate(-38 + 8, 55 + 10 * i, options[i], labels);
         }
 
+        for(bn::sprite_ptr& sprite : labels)
+        {
+            sprite.set_blending_enabled(true);
+        }
+
         bn::optional<bn::sprite_ptr> cursor = options.size() > 0 ? bn::optional<bn::sprite_ptr>(
             bn::sprite_items::cursor.create_sprite(bn::fixed_point(-38 + 2, 55))): bn::optional<bn::sprite_ptr>();
         if(cursor)
@@ -139,6 +158,10 @@ namespace gm
 
         _text_generator -> generate(-31, -30, "By Crystic", author);
 
+        for(bn::sprite_ptr& sprite : author)
+        {
+            sprite.set_blending_enabled(true);
+        }
 
         while(!(gamestart && timer > 60))
         {
@@ -219,7 +242,8 @@ namespace gm
                     gamestart = true;
                 }
             }
-
+            action1 -> update();
+            action2 -> update();
             bn::core::update();
         }
 
