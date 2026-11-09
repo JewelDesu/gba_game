@@ -63,8 +63,6 @@ namespace gm
         bn::optional<bn::sprite_scale_to_action> scale_action;
         bn::optional<bn::blending_fade_alpha_to_action> intensity_action;
 
-        int timer = 0;
-
         // Npc bananacat = Npc(bn::fixed_point(520, 933), camera, NPC_TYPE::BANANACAT, text_generator);
         // bananacat.set_map(map);
         // bananacat.set_level(level);
@@ -138,6 +136,7 @@ namespace gm
                     enemy.set_visible(false);
                 }
             }
+            enemy_bullets.enemy_update_projectiles(map, level);
 
             // if(bananacat.check_trigger(_player->pos()))
             // {
@@ -169,7 +168,8 @@ namespace gm
             _player -> update_pos(map, level, bullets, camera, *enemies,enemy_bullets);
             _player -> apply_animation_state();
             
-            if(_player->pos().y() == 48 && _player->pos().x() > 980){
+            // start the exit fade once, when the player reaches the cave opening
+            if(!intensity_action.has_value() && bn::abs(_player->pos().y() - 48) < 8 && _player->pos().x() > 980){
                 _player->set_healthbar_visibility(false);
                 //_player->set_blending_enabled(true);
                 map.set_blending_enabled(true);
@@ -180,17 +180,16 @@ namespace gm
             if(intensity_action.has_value()){
                 if(!intensity_action.value().done()){
                     intensity_action.value().update();
-                    timer++;
-                    if(timer > 60)
-                    {
-                        bn::blending::set_fade_alpha(0);
-                        globals::savegame.health = _player->hp();
-                        globals::savegame.points = _player->points();
-                        globals::savegame._pos = bn::fixed_point(169, 631);
+                }
+                else
+                {
+                    bn::blending::set_fade_alpha(0);
+                    globals::savegame.health = _player->hp();
+                    globals::savegame.points = _player->points();
+                    globals::savegame._pos = bn::fixed_point(169, 631);
 
-                        _player->delete_data();
-                        return Scene::THIRD;
-                    }
+                    _player->delete_data();
+                    return Scene::THIRD;
                 }
             }
 

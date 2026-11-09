@@ -42,8 +42,14 @@ namespace gm
         {
             return 0;
         }
-        int cell =  modulo((y.safe_division(8).right_shift_integer() * map_size/8 + x/8), map_size*8).integer();
-        return cells.at(cell);
+        int tiles_per_row = map_size / 8;
+        int row = y.safe_division(8).right_shift_integer();
+        int column = x.safe_division(8).right_shift_integer();
+        if(row < 0 || row >= tiles_per_row || column < 0 || column >= tiles_per_row)
+        {
+            return 0;
+        }
+        return cells.at(row * tiles_per_row + column);
     }
 
     [[nodiscard]] bool contains_cell(int tile, bn::vector<int, 32> tiles)
@@ -156,6 +162,7 @@ namespace gm
         _coins = &coins;
         _healthbar.set_visible(false);
         _healthbar.set_hp(globals::savegame.health);
+        set_player(globals::savegame.player_type);
         _points.set_def_points(globals::savegame.points);
         set_point(0);
         reset();
@@ -741,18 +748,18 @@ namespace gm
         }
         else if(_wallslide)
         {
-            if(_action.graphics_indexes().front() != 2)
+            if(_action_apple.graphics_indexes().front() != 2)
             {
-                _action = bn::create_sprite_animate_action_forever(
-                    _sprite, 6, bn::sprite_items::banana.tiles_item(), 2,2,2,2,2,2);
+                _action_apple = bn::create_sprite_animate_action_forever(
+                    _sprite, 6, bn::sprite_items::apple.tiles_item(), 2,2,2,2,2,2);
             }
         }
         else if(_falling)
         {
-            if(_action.graphics_indexes().front() != 12)
+            if(_action_apple.graphics_indexes().front() != 12)
             {
-                _action = bn::create_sprite_animate_action_forever(
-                    _sprite, 6, bn::sprite_items::banana.tiles_item(), 12,12,12,12,12,12);
+                _action_apple = bn::create_sprite_animate_action_forever(
+                    _sprite, 6, bn::sprite_items::apple.tiles_item(), 12,12,12,12,12,12);
             }
         }
         else if(_running)
@@ -817,6 +824,20 @@ namespace gm
     void Player::set_player(PLAYER_TYPE type)
     {
         _type = type;
+
+        // swap tiles and palette, the animation actions only change tiles
+        if(_type == PLAYER_TYPE::APPLE_CAT)
+        {
+            _sprite.set_item(bn::sprite_items::apple);
+            _action_apple = bn::create_sprite_animate_action_forever(
+                _sprite, 15, bn::sprite_items::apple.tiles_item(), 3,0,1,2,3,0,1,2);
+        }
+        else
+        {
+            _sprite.set_item(bn::sprite_items::banana);
+            _action = bn::create_sprite_animate_action_forever(
+                _sprite, 15, bn::sprite_items::banana.tiles_item(), 3,0,1,2,3,0,1,2);
+        }
     }
 
     void Player::update_pos(bn::affine_bg_ptr map, gm::Level level, Gun& gun, const bn::camera_ptr& camera, bn::vector<Enemy,16>& enemies, Enemy_Gun& enemy_gun)
@@ -902,18 +923,16 @@ namespace gm
 
          if(bn::keypad::r_pressed())
         {
-             BN_LOG("Player position: ", pos().x(), ", ", pos().y());
-            BN_LOG("bn::keypad::left_pressed() ", _melee);
-            if(_melee == 0)
+            BN_LOG("Player position: ", pos().x(), ", ", pos().y());
+            if(_type == PLAYER_TYPE::BANANA_CAT)
             {
-                _melee = 1;
-                _type = PLAYER_TYPE::APPLE_CAT;
+                set_player(PLAYER_TYPE::APPLE_CAT);
             }
             else
             {
-                _melee -= 1;
-                _type = PLAYER_TYPE::BANANA_CAT;
+                set_player(PLAYER_TYPE::BANANA_CAT);
             }
+            globals::savegame.player_type = _type;
         }
         
         attacking();
@@ -932,6 +951,7 @@ namespace gm
                 {
                     globals::savegame.health = hp();
                     globals::savegame._pos = pos();
+                    globals::savegame.points = points();
                     bn::sram::write(globals::savegame);
                     globals::gui->textbox("Saved Game");
                     BN_LOG("Game saved with player health: ", hp());

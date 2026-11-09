@@ -54,35 +54,28 @@ namespace gm
            // BN_LOG("Enemy_Gun::enemy_shoot called with pattern: ", int(pattern));
         }
 
-        void Enemy_Gun::enemy_update_projectiles(const bn::camera_ptr& camera, bn::fixed_point player, bn::affine_bg_ptr map, Level level, Enemy& enemy, bool _dead)
+        void Enemy_Gun::enemy_update_projectiles(bn::affine_bg_ptr map, Level level)
         {
-            
-            const int max_distance = 60;
+
+            const int max_distance = 90;
 
             for(int i = 0;i < _projectiles.size();)
             {
                 Projectile& projectile = _projectiles[i];
                 bn::sprite_move_by_action& sprite_move_action = projectile.sprite_move_action;
                 bn::fixed_point position = sprite_move_action.sprite().position();
-                //projectile.sprite_move_action.set_position(position);
+                bn::fixed_point delta = sprite_move_action.delta_position();
 
-                bn::fixed_rect player_rect(player, bn::fixed_size(16, 16));
-                bn::fixed_rect bullet_rect(position, bn::fixed_size(8, 8));
-
-                projectile._distance_traveled += bn::abs(projectile._velocity.x()).integer() + bn::abs(projectile._velocity.y()).integer();
+                projectile._distance_traveled += bn::abs(delta.x()) + bn::abs(delta.y());
                 if(projectile._distance_traveled > max_distance )
                 {
                     _projectiles.erase(_projectiles.begin() + i);
                    // BN_LOG("Gun::update_projectiles Erased");
                 }
-                else if(enemy.check_wall_bullet(position, projectile._velocity, map, level))
+                else if(Enemy::check_wall_bullet(position, delta, map, level))
                 {
                     _projectiles.erase(_projectiles.begin() + i);
                    // BN_LOG("Gun::update_projectiles wall hit");
-                }
-                else if(_dead)
-                {
-                    _projectiles.erase(_projectiles.begin() + i);
                 }
                 else
                 {
@@ -163,6 +156,9 @@ namespace gm
             int half = count / 2;
             for(int i = -half; i <= half; ++i)
             {
+                if(_projectiles.full())
+                    return;
+
                 bn::fixed angle = base_angle + angle_step * i;
                 bn::fixed_point dir(bn::degrees_cos(angle), bn::degrees_sin(angle));
                 //bn::fixed speed = 0.6;
@@ -178,14 +174,14 @@ namespace gm
 
         void Enemy_Gun::spawn_circle(const bn::camera_ptr& camera, bn::fixed_point& enemy, int count, bn::fixed speed)
         {
-            if(_projectiles.full())
-                return;
-
             bn::fixed step = -210 / count;
             bn::fixed_point bullet_velocity = bn::fixed_point(1, 0);
 
             for(int i = 0; i < count; i++)
             {
+                if(_projectiles.full())
+                    return;
+
                 bn::fixed angle = i * step;
 
                 bn::fixed_point dir(bn::degrees_cos(angle), bn::degrees_sin(angle));

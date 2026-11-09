@@ -91,6 +91,7 @@ namespace gm
                     enemy.set_visible(false);
                 }
             }
+            enemy_bullets.enemy_update_projectiles(map, level);
 
             if(_player -> pos().y() > 1000)
             {

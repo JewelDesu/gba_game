@@ -206,16 +206,16 @@ namespace gm
             {
                 if(menu_ind == 0)
                 {
-                    _player -> set_player(globals::savegame.player_type);
                     gm::globals::savegame = gm::savegame();
+                    globals::savegame.player_type = PLAYER_TYPE::BANANA_CAT;
+                    _player -> set_player(globals::savegame.player_type);
                     gamestart = true;
-                    //BN_LOG("Game loaded with player position: ", gm::savegame()._pos().y());
                 }
                 else if(menu_ind == 1)
                 {
+                    gm::globals::savegame = gm::savegame();
                     globals::savegame.player_type = PLAYER_TYPE::APPLE_CAT;
                     _player -> set_player(globals::savegame.player_type);
-                    gm::globals::savegame = gm::savegame();
                     gamestart = true;
                 }
                 else

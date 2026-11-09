@@ -39,7 +39,7 @@ namespace gm
             bool side();
             bool _fall_check(bn::fixed x, bn::fixed y);
 
-            bool check_wall_bullet(bn::fixed_point pos, bn::fixed_point velocity, bn::affine_bg_ptr map, Level level);
+            static bool check_wall_bullet(bn::fixed_point pos, bn::fixed_point velocity, bn::affine_bg_ptr map, Level level);
         private:
             bn::fixed _dy = 0;
             bn::fixed _dx = 0;
@@ -76,9 +76,6 @@ namespace gm
             bn::optional<bn::sprite_ptr> _sprite;
             bn::optional<bn::sprite_animate_action<4>> _action;
             bn::fixed_point _target = bn::fixed_point(0,0);
-
-            gm::Hitbox _bullet_hitbox_left = Hitbox(-2,2,2,8);
-            gm::Hitbox _bullet_hitbox_right = Hitbox(2,2,2,8);
 
             //gm::points _points;
             

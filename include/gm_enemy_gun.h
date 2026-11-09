@@ -29,7 +29,7 @@ namespace gm
 
             Enemy_Gun();
             void enemy_spawn_projectile(const bn::camera_ptr& camera, bn::fixed_point& player, bn::fixed_point& enemy, bn::fixed speed);
-            void enemy_update_projectiles(const bn::camera_ptr& camera, bn::fixed_point player, bn::affine_bg_ptr map, Level level, Enemy& enemy, bool _dead);
+            void enemy_update_projectiles(bn::affine_bg_ptr map, Level level);
             void enemy_shoot(const bn::camera_ptr& camera, bn::fixed_point& player, bn::fixed_point& enemy, BulletPattern pattern, bn::fixed speed);
             bool check_player(const bn::fixed_rect& player_rect);
             void spawn_single(const bn::camera_ptr& camera,bn::fixed_point& enemy,const bn::fixed_point& direction);
@@ -43,7 +43,7 @@ namespace gm
             {
                 bn::sprite_move_by_action sprite_move_action;
                 bn::fixed_point _velocity;
-                int _distance_traveled = 0;
+                bn::fixed _distance_traveled = 0;
             };
 
             bool _shooting = false;

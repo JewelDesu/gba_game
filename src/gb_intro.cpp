@@ -15,7 +15,7 @@
 #include "bn_regular_bg_items_intro_bg.h"
 #include "bn_sprite_items_banana.h"
 #include "bn_sprite_items_apple.h"
-#include "bn_sprite_items_glorp_craft.h"
+#include "bn_sprite_items_glorp_smol.h"
 
 
 namespace gm
@@ -48,7 +48,7 @@ namespace gm
 
         bn::sprite_ptr banana1 = bn::sprite_items::banana.create_sprite(29, init_pos.y()+50);
         bn::sprite_ptr apple1 = bn::sprite_items::apple.create_sprite(40, init_pos.y()+64);
-        bn::sprite_ptr glorp = bn::sprite_items::glorp_craft.create_sprite(40, init_pos.y());
+        bn::sprite_ptr glorp = bn::sprite_items::glorp_smol.create_sprite(40, init_pos.y());
 
         banana1.set_horizontal_flip(true);
         apple1.set_horizontal_flip(true);
@@ -59,8 +59,7 @@ namespace gm
         apple1.set_blending_enabled(true);
         glorp.set_blending_enabled(true);
 
-        glorp.set_vertical_shear(2);
-        glorp.set_horizontal_shear(2);
+        //glorp.set_shear(1);
 
         bn::sprite_animate_action<6> banana_action = bn::create_sprite_animate_action_forever(
                         banana1, 4, bn::sprite_items::banana.tiles_item(), 8,9,4,5,6,7);
@@ -83,8 +82,12 @@ namespace gm
         bn::fixed layer_2 = 0;  
         bn::fixed layer_3 = 0;
         bn::fixed layer_4 = 0;
+        bn::fixed start_amp = 0;
+        bn::fixed start_y = init_pos.y();
 
         int timer = 0;
+
+        
 
         bn::blending::set_fade_alpha(1);
 
@@ -105,6 +108,12 @@ namespace gm
             // banana1.set_x(banana1.x() + 1.5);
             // apple1.set_x(apple1.x() + 1.2);
 
+            start_amp += 6;
+            if(start_amp >= 360){
+                start_amp = 0;
+            }
+
+            glorp.set_y(start_y + bn::degrees_lut_sin(start_amp*1)*6);
 
             for(int index = 0, limit = 160; index < limit; ++index)
             {
@@ -147,6 +156,7 @@ namespace gm
 
                 banana1.set_x(banana1.x() - 1.5);
                 apple1.set_x(apple1.x() - 1.2);
+                glorp.set_x(glorp.x() - 1.1);
 
                 layer_1 = loop_intro(layer_1, 0.4);
                 layer_2 = loop_intro(layer_2, 0.5);

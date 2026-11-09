@@ -124,6 +124,7 @@ namespace gm
                     enemy.set_visible(false);
                 }
             }
+            enemy_bullets.enemy_update_projectiles(map, level);
 
             for(Coin& coin : coins)
             {

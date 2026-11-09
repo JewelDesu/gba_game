@@ -226,21 +226,17 @@ namespace gm
             }
             if(bn::keypad::a_pressed())
             {
+                // "Load save" is only listed (at index 0) when there's a valid save,
+                // every other choice is "Start new game"
                 if(menu_ind == 0 && valid_save)
                 {
                     gm::globals::savegame = load_save;
-                    gamestart = true;
-                    //BN_LOG("Game loaded with player position: ", gm::savegame()._pos().y());
-                }
-                else if(menu_ind == 1)
-                {
-                    gm::globals::savegame = gm::savegame();
-                    gamestart = true;
                 }
                 else
                 {
-                    gamestart = true;
+                    gm::globals::savegame = gm::savegame();
                 }
+                gamestart = true;
             }
             action1 -> update();
             action2 -> update();

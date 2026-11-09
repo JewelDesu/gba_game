@@ -34,8 +34,14 @@ namespace gm
     [[nodiscard]] int _get_map_cell(bn::fixed x, bn::fixed y, bn::affine_bg_ptr& map, bn::span<const bn::affine_bg_map_cell> cells)
     {
         int map_size = map.dimensions().width();
-        int cell =  modulo((y.safe_division(8).right_shift_integer() * map_size/8 + x/8), map_size*8).integer();
-        return cells.at(cell);
+        int tiles_per_row = map_size / 8;
+        int row = y.safe_division(8).right_shift_integer();
+        int column = x.safe_division(8).right_shift_integer();
+        if(row < 0 || row >= tiles_per_row || column < 0 || column >= tiles_per_row)
+        {
+            return 0;
+        }
+        return cells.at(row * tiles_per_row + column);
     }
 
     [[nodiscard]] bool _contains_cell(int tile, bn::vector<int, 32> tiles)
@@ -69,7 +75,7 @@ namespace gm
         if(_contains_cell(_get_map_cell(l, u, map, cells), tiles) ||
         _contains_cell(_get_map_cell(l, d, map, cells), tiles) ||
         _contains_cell(_get_map_cell(r, u, map, cells), tiles) ||
-        _contains_cell(_get_map_cell(l, d, map, cells), tiles)){
+        _contains_cell(_get_map_cell(r, d, map, cells), tiles)){
             return true;
         } else {
             return false;
@@ -319,15 +325,17 @@ namespace gm
         }
         //BN_LOG("Gun::update_projectiles direction", dir);
 
+        bn::span<const bn::affine_bg_map_cell> cells = map.map().cells_ref().value();
+
         if(dir == up)
-        {        
-            bool result = _check_collisions_map(pos, up, _bullet_hitbox_left, map, level, map_cells.value());
+        {
+            bool result = _check_collisions_map(pos, up, Hitbox(-2,2,2,8), map, level, cells);
             //BN_LOG("check_collisions_map result: ", result);
             return result;
         }
         else
         {
-            bool result = _check_collisions_map(pos, down, _bullet_hitbox_right, map, level, map_cells.value());        
+            bool result = _check_collisions_map(pos, down, Hitbox(2,2,2,8), map, level, cells);
             //BN_LOG("check_collisions_map result: ", result);
             return result;
         }
@@ -421,7 +429,7 @@ namespace gm
                 }
                 if(_type == ENEMY_TYPE::SLIME)
                 {
-                    if((_action.value().current_index() == 1 || _action.value().current_index() == 3 && !_invulnerable && _grounded))
+                    if((_action.value().current_index() == 1 || _action.value().current_index() == 3) && !_invulnerable && _grounded)
                     {
                         _dx += _dir*acc;
                     }
@@ -487,27 +495,30 @@ namespace gm
                             _shoot_cooldown = _shoot_circle_delay;
                         }
                     }
-                    gun.enemy_update_projectiles(_camera, player_pos,_map,_level,*this,_dead);
                 }
                 else
                 {
-                    if(player_pos.y() - 8 == _pos.y())
+                    // turn toward the player when they're on roughly the same level
+                    if(bn::abs(player_pos.y() - 8 - _pos.y()) < 8 && bn::abs(player_pos.x() - _pos.x()) > 8)
                     {
-                        if(player_pos.x() < _pos.x() && bn::abs(player_pos.x() - _pos.x()) > 8 && !_sprite.value().horizontal_flip())
-                        {
-                            _dx = 0;
-                            _dir = -_dir;
-                            _direction_timer = 0;
-                            _sprite.value().set_horizontal_flip(!_sprite.value().horizontal_flip());
-                        } 
-                        else if(player_pos.x() > _pos.x() && bn::abs(player_pos.x() - _pos.x()) < 8 && _sprite.value().horizontal_flip())
-                        {
-                            _dx = 0;
-                            _dir = -_dir;
-                            _direction_timer = 0;
-                            _sprite.value().set_horizontal_flip(!_sprite.value().horizontal_flip());
-                        }
+                        int toward_player = (player_pos.x() < _pos.x()) ? -1 : 1;
+                        bool facing_left = _sprite.value().horizontal_flip();
 
+                        if((toward_player < 0) != facing_left)
+                        {
+                            // _will_fall() checks the side _dx points to, so test the new direction
+                            bn::fixed old_dx = _dx;
+                            _dx = toward_player;
+                            bool ledge = _will_fall();
+                            _dx = old_dx;
+
+                            if(!ledge)
+                            {
+                                _dx = 0;
+                                _dir = toward_player;
+                                _sprite.value().set_horizontal_flip(toward_player < 0);
+                            }
+                        }
                     }
                     if(!_invulnerable && _grounded)
                     {
@@ -519,9 +530,6 @@ namespace gm
                         gun.enemy_shoot(_camera,player_pos, _pos , BulletPattern::DIRECT, 0.8);
                         _shoot_cooldown = _shoot_circle_delay;
                     }
-                    gun.enemy_update_projectiles(_camera, player_pos,_map,_level,*this,_dead);
-
-
                 }
             }
             else if(_type == ENEMY_TYPE::GLORP_CRAFT)
@@ -593,8 +601,6 @@ namespace gm
                         _shoot_cooldown = _shoot_circle_delay;
                     }
                 }
-
-                gun.enemy_update_projectiles(_camera, player_pos, _map, _level, *this, _dead);
             }
 
 
