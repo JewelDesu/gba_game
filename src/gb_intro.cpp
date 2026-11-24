@@ -46,9 +46,9 @@ namespace gm
         bn::fixed_point init_pos = bn::fixed_point(0, 0);
         bn::camera_ptr camera = bn::camera_ptr::create(0,0);
 
-        bn::sprite_ptr banana1 = bn::sprite_items::banana.create_sprite(29, init_pos.y()+50);
-        bn::sprite_ptr apple1 = bn::sprite_items::apple.create_sprite(40, init_pos.y()+64);
-        bn::sprite_ptr glorp = bn::sprite_items::glorp_smol.create_sprite(40, init_pos.y());
+        bn::sprite_ptr banana1 = bn::sprite_items::banana.create_sprite(0, init_pos.y()+50);
+        bn::sprite_ptr apple1 = bn::sprite_items::apple.create_sprite(11, init_pos.y()+64);
+        bn::sprite_ptr glorp = bn::sprite_items::glorp_smol.create_sprite(58, init_pos.y());
 
         banana1.set_horizontal_flip(true);
         apple1.set_horizontal_flip(true);

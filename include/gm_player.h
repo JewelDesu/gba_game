@@ -72,6 +72,7 @@ namespace gm
             Scene to_menu();
             void death();
             void set_player(PLAYER_TYPE type);
+            void unlock_gun();
 
         private:
             bn::sprite_ptr _sprite;

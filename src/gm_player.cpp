@@ -163,6 +163,13 @@ namespace gm
         _healthbar.set_visible(false);
         _healthbar.set_hp(globals::savegame.health);
         set_player(globals::savegame.player_type);
+        if(!globals::savegame.has_gun())
+        {
+            // a new game after a death/reset must not keep the gun equipped
+            _melee = 0;
+            _weapon = Weapon::MELEE;
+            _healthbar.set_weapon(_weapon);
+        }
         _points.set_def_points(globals::savegame.points);
         set_point(0);
         reset();
@@ -821,6 +828,14 @@ namespace gm
         return Scene::TITLE;
     }
 
+    void Player::unlock_gun()
+    {
+        globals::savegame.gun_unlocked = 1;
+        _melee = 1;
+        _weapon = Weapon::RANGED;
+        _healthbar.set_weapon(_weapon);
+    }
+
     void Player::set_player(PLAYER_TYPE type)
     {
         _type = type;
@@ -904,7 +919,7 @@ namespace gm
         }
         gun.update_projectiles(camera, *this,map,level);
 
-        if(bn::keypad::l_pressed())
+        if(bn::keypad::l_pressed() && globals::savegame.has_gun())
         {
             BN_LOG("Player position: ", pos().x(), ", ", pos().y());
             BN_LOG("bn::keypad::left_pressed() ", _melee);

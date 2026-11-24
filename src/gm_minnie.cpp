@@ -28,6 +28,8 @@
 #include "bn_sound_items.h"
 #include "gm_small_sprite_font.h"
 #include "bn_sprite_items_cave_opening.h"
+#include "bn_sprite_items_gun.h"
+#include "bn_fixed_rect.h"
 
 
 
@@ -51,6 +53,7 @@ namespace gm
         bn::regular_bg_ptr map_bg = bn::regular_bg_items::minnies_bg.create_bg(512, 512);
 
         bn::optional<bn::sprite_ptr> _sprite = bn::sprite_items::cave_opening.create_sprite(1004, 52);
+    
         _sprite.value().set_camera(camera);
         _sprite.value().set_bg_priority(3);
 
@@ -59,6 +62,16 @@ namespace gm
         gm::Level level = gm::Level(map);
 
         map.set_camera(camera);
+
+        // gun pickup, only spawned until it has been collected
+        const bn::fixed_point gun_pickup_pos(272, 760);
+        bn::optional<bn::sprite_ptr> gun_pickup;
+        if(!globals::savegame.has_gun())
+        {
+            gun_pickup = bn::sprite_items::gun.create_sprite(gun_pickup_pos);
+            gun_pickup->set_camera(camera);
+            gun_pickup->set_bg_priority(1);
+        }
 
         bn::optional<bn::sprite_scale_to_action> scale_action;
         bn::optional<bn::blending_fade_alpha_to_action> intensity_action;
@@ -167,11 +180,26 @@ namespace gm
 
             _player -> update_pos(map, level, bullets, camera, *enemies,enemy_bullets);
             _player -> apply_animation_state();
+
+            if(gun_pickup.has_value())
+            {
+                bn::fixed_rect player_rect(_player->pos(), bn::fixed_size(16, 16));
+                bn::fixed_rect gun_rect(gun_pickup_pos, bn::fixed_size(16, 16));
+                if(player_rect.intersects(gun_rect))
+                {
+                    gun_pickup.reset();
+                    bn::sound_items::pop1.play();
+                    _player -> unlock_gun();
+                    gm::gui gui;
+                    gui.textbox("You found a gun! L: switch weapon");
+                }
+            }
             
             // start the exit fade once, when the player reaches the cave opening
             if(!intensity_action.has_value() && bn::abs(_player->pos().y() - 48) < 8 && _player->pos().x() > 980){
                 _player->set_healthbar_visibility(false);
                 //_player->set_blending_enabled(true);
+                _sprite -> set_blending_enabled(true);
                 map.set_blending_enabled(true);
                 map_bg.set_blending_enabled(true);
                 intensity_action = bn::blending_fade_alpha_to_action(60, 1);
