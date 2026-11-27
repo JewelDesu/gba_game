@@ -191,7 +191,7 @@ namespace gm
                     bn::sound_items::pop1.play();
                     _player -> unlock_gun();
                     gm::gui gui;
-                    gui.textbox("You found a gun! L: switch weapon");
+                    gui.textbox("You found a gun! Press L to switch weapon");
                 }
             }
             

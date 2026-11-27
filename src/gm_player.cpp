@@ -165,7 +165,6 @@ namespace gm
         set_player(globals::savegame.player_type);
         if(!globals::savegame.has_gun())
         {
-            // a new game after a death/reset must not keep the gun equipped
             _melee = 0;
             _weapon = Weapon::MELEE;
             _healthbar.set_weapon(_weapon);

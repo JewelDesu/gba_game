@@ -27,8 +27,6 @@ namespace gm
         bool valid();
         int points = 0;
         PLAYER_TYPE player_type = PLAYER_TYPE::BANANA_CAT;
-        // 1 once the gun pickup in the Minnie stage is collected; compared to 1 so
-        // older saves (which have 0xFF/garbage here) count as locked
         uint8_t gun_unlocked = 0;
         bool has_gun() const { return gun_unlocked == 1; }
 
